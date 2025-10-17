@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Symptom Checker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <h1 class="app-title">🏥 Healthcare Symptom Checker</h1>
+                <p class="app-subtitle">Professional Health Assessment Tool</p>
+            </div>
+        </header>
+
+        <!-- Main Disclaimer Banner -->
+        <div class="disclaimer-banner">
+            <div class="container">
+                <div class="disclaimer-content">
+                    <span class="disclaimer-icon">⚠️</span>
+                    <p><strong>IMPORTANT:</strong> This tool is for educational purposes only and does not replace professional medical advice. Always consult a healthcare provider for accurate diagnosis and treatment.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Home/Landing View -->
+                <div id="home-view" class="view active">
+                    <div class="welcome-section">
+                        <h2>Welcome to Your Health Assessment Tool</h2>
+                        <p class="intro-text">
+                            Our symptom checker helps you understand potential health conditions based on your symptoms. 
+                            Simply describe what you're experiencing, and we'll provide educational information about 
+                            possible conditions and recommended next steps.
+                        </p>
+                        
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon">🔍</div>
+                                <h3>Symptom Analysis</h3>
+                                <p>Advanced analysis of your symptoms using medical databases</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">⚕️</div>
+                                <h3>Condition Matching</h3>
+                                <p>Identify possible health conditions with confidence levels</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📋</div>
+                                <h3>Next Steps</h3>
+                                <p>Clear recommendations and urgency guidance</p>
+                            </div>
+                        </div>
+
+                        <button class="btn btn--primary btn--large start-check-btn" onclick="showSymptomInput()">
+                            Start Symptom Check
+                        </button>
+
+                        <div class="recent-checks" id="recent-checks" style="display: none;">
+                            <h3>Recent Symptom Checks</h3>
+                            <div class="recent-checks-list" id="recent-checks-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Symptom Input View -->
+                <div id="symptom-input-view" class="view">
+                    <div class="symptom-input-section">
+                        <h2>Describe Your Symptoms</h2>
+                        <p class="instruction-text">Please provide detailed information about what you're experiencing. The more specific you are, the better we can help.</p>
+                        
+                        <form id="symptom-form" class="symptom-form">
+                            <div class="form-group">
+                                <label for="symptoms" class="form-label">Symptom Description *</label>
+                                <textarea 
+                                    id="symptoms" 
+                                    name="symptoms" 
+                                    class="form-control symptom-textarea" 
+                                    rows="6" 
+                                    placeholder="Example: I have had a headache for 2 days, feeling tired, and experiencing mild fever. The headache is throbbing and gets worse with light."
+                                    required
+                                ></textarea>
+                                <div class="character-counter">
+                                    <span id="char-count">0</span>/1000 characters
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="age-range" class="form-label">Age Range</label>
+                                    <select id="age-range" name="ageRange" class="form-control">
+                                        <option value="">Select age range</option>
+                                        <option value="child">Child (0-12 years)</option>
+                                        <option value="teen">Teen (13-19 years)</option>
+                                        <option value="adult">Adult (20-64 years)</option>
+                                        <option value="senior">Senior (65+ years)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select id="gender" name="gender" class="form-control">
+                                        <option value="">Select gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                        <option value="prefer-not-to-say">Prefer not to say</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="duration" class="form-label">Duration</label>
+                                    <select id="duration" name="duration" class="form-control">
+                                        <option value="">How long have you had these symptoms?</option>
+                                        <option value="hours">Less than 24 hours</option>
+                                        <option value="1-2-days">1-2 days</option>
+                                        <option value="3-7-days">3-7 days</option>
+                                        <option value="1-2-weeks">1-2 weeks</option>
+                                        <option value="weeks">More than 2 weeks</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn--secondary" onclick="clearForm()">Clear</button>
+                                <button type="submit" class="btn btn--primary" id="analyze-btn">
+                                    Analyze Symptoms
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Loading View -->
+                <div id="loading-view" class="view">
+                    <div class="loading-section">
+                        <div class="loading-spinner"></div>
+                        <h2>Analyzing Your Symptoms</h2>
+                        <p>Please wait while we process your information and match it with our medical database...</p>
+                        <div class="loading-steps">
+                            <div class="loading-step active">📝 Processing symptoms</div>
+                            <div class="loading-step">🔍 Matching conditions</div>
+                            <div class="loading-step">⚕️ Generating recommendations</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results View -->
+                <div id="results-view" class="view">
+                    <div class="results-section">
+                        <!-- Emergency Alert (shown conditionally) -->
+                        <div id="emergency-alert" class="emergency-alert" style="display: none;">
+                            <div class="emergency-content">
+                                <span class="emergency-icon">🚨</span>
+                                <div>
+                                    <h3>SEEK EMERGENCY MEDICAL ATTENTION IMMEDIATELY</h3>
+                                    <p>Your symptoms may indicate a serious medical condition. Call 911 or go to the nearest emergency room now.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Header -->
+                        <div class="results-header">
+                            <h2>Your Health Assessment Results</h2>
+                            <p class="results-disclaimer">⚠️ These results are for educational purposes only. Always consult a healthcare professional for proper diagnosis.</p>
+                        </div>
+
+                        <!-- Possible Conditions Section -->
+                        <div class="results-card">
+                            <h3>🔍 Possible Conditions</h3>
+                            <div id="conditions-list" class="conditions-list"></div>
+                        </div>
+
+                        <!-- Recommendations Section -->
+                        <div class="results-card">
+                            <h3>📋 Recommended Next Steps</h3>
+                            <div id="recommendations-content" class="recommendations-content"></div>
+                        </div>
+
+                        <!-- Important Information Section -->
+                        <div class="results-card">
+                            <h3>ℹ️ Important Information</h3>
+                            <div id="important-info" class="important-info">
+                                <div class="info-item">
+                                    <h4>⚠️ When to Seek Immediate Medical Attention</h4>
+                                    <ul>
+                                        <li>Severe chest pain or pressure</li>
+                                        <li>Difficulty breathing or shortness of breath</li>
+                                        <li>Severe headache with stiff neck or fever</li>
+                                        <li>Signs of stroke (facial drooping, arm weakness, speech difficulty)</li>
+                                        <li>High fever (over 103°F/39.4°C)</li>
+                                        <li>Severe bleeding or injuries</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <h4>💡 General Health Tips</h4>
+                                    <ul>
+                                        <li>Stay hydrated by drinking plenty of water</li>
+                                        <li>Get adequate rest and sleep</li>
+                                        <li>Monitor your temperature regularly</li>
+                                        <li>Keep track of symptom changes</li>
+                                        <li>Avoid self-medication without consulting a doctor</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="results-actions">
+                            <button class="btn btn--primary" onclick="showHome()">New Symptom Check</button>
+                            <button class="btn btn--secondary" onclick="saveResults()">Save Results</button>
+                            <button class="btn btn--outline" onclick="printResults()">Print Results</button>
+                            <button class="btn btn--outline" onclick="showHistory()">View History</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History View -->
+                <div id="history-view" class="view">
+                    <div class="history-section">
+                        <h2>📚 Symptom Check History</h2>
+                        <p>Your recent symptom assessments and results.</p>
+                        
+                        <div id="history-list" class="history-list"></div>
+                        
+                        <div class="history-actions">
+                            <button class="btn btn--primary" onclick="showHome()">New Check</button>
+                            <button class="btn btn--outline" onclick="clearHistory()">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h4>Emergency Contacts</h4>
+                        <p>Emergency: <strong>911</strong></p>
+                        <p>Poison Control: <strong>1-800-222-1222</strong></p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Important Reminders</h4>
+                        <p>This tool provides educational information only</p>
+                        <p>Always consult healthcare professionals</p>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Privacy</h4>
+                        <p>Your data is stored locally on your device</p>
+                        <p>No information is sent to external servers</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
